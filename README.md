@@ -22,7 +22,7 @@ Cloudflare Pages (push to `main` deploys).
 ## Open it on the Fire Stick
 
 1. On the Fire Stick, open the **Silk** browser (Internet app).
-2. Go to the live URL: **https://tv-home.pages.dev/** (fill in once the Pages
+2. Go to the live URL: **https://tv-home-cab.pages.dev/** (fill in once the Pages
    project exists — see *Deploy* below).
 3. In Silk: menu (⋮) → **Bookmarks** → **Add Bookmark**, then long-press the
    bookmark → **Add to Favorites** so it sits on Silk's home page.
@@ -121,7 +121,7 @@ To replace the starter list with your own library:
 
 Cloudflare Pages project **`tv-home`**, connected to
 `milkmelove/tv-home`, branch `main`, no build command, output directory =
-repo root. Live at **https://tv-home.pages.dev/**.
+repo root. Live at **https://tv-home-cab.pages.dev/**.
 
 ## Things to test on the real TV
 

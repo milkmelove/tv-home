@@ -96,9 +96,34 @@
     var map = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
     if (map[e.key]) { e.preventDefault(); moveFocus(map[e.key]); }
   });
+  /* ---------- Hedwig: the owl hops to perch on the focused tile ---------- */
+  var home = document.getElementById('home');
+  var owl = document.getElementById('hedwig');
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function placeOwl(el, hop) {
+    if (!owl || !el) return;
+    var r = el.getBoundingClientRect();
+    var hr = home.getBoundingClientRect();
+    var w = owl.offsetWidth || 84;
+    owl.style.left = (r.left - hr.left + r.width / 2 - w / 2) + 'px';
+    owl.style.top = (r.top - hr.top - 58) + 'px';
+    owl.classList.add('on');
+    if (hop && !reducedMotion) {
+      owl.classList.remove('hop');
+      void owl.offsetWidth; /* restart the hop animation */
+      owl.classList.add('hop');
+    }
+  }
+  grid.addEventListener('focusin', function (e) {
+    if (e.target && e.target.classList.contains('tile')) placeOwl(e.target, true);
+  });
+  window.addEventListener('resize', function () {
+    var cur = document.activeElement;
+    if (cur && cur.classList && cur.classList.contains('tile')) placeOwl(cur, false);
+  });
   /* Start with the first tile focused so the remote works immediately. */
   window.addEventListener('load', function () {
     var items = focusables();
-    if (items.length) items[0].focus();
+    if (items.length) { items[0].focus(); placeOwl(items[0], false); }
   });
 })();
