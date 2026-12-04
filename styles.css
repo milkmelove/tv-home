@@ -112,35 +112,22 @@ button { font: inherit; color: inherit; }
   to   { opacity: .35; transform: translate(10px, -14px); }
 }
 
-/* ---------- Hedwig — a photographic snowy owl perched on the icon ----------
-   The photo was shot on pure black. The screen blend on the DIV (not the
-   img) drops the black out against the night scene — but only because the
-   divs are direct children of <body> with NO z-index: inside any stacking
-   context (e.g. .home) there is nothing to blend with and the black stays.
-   She hops between icons; a fading ghost copy trails behind her, offset
-   up-left. */
-#hedwig, #hedwig-ghost {
-  position: absolute; width: 78px; left: 0; top: 0; opacity: 0;
-  mix-blend-mode: screen; pointer-events: none;
+/* ---------- Hedwig — the creator's real animated snowy owl ----------
+   Sprite sheets (background-removed, so transparency is native and no
+   screen blend is needed). The <canvas> is 124x114: the idle sheet draws
+   78px wide, the hop sheet 124px wide, both 114px tall, feet anchored at
+   the same canvas point. The div slides between icons over ~0.85s while
+   the hop animation (~0.89s) plays, so she lands as she arrives. */
+#hedwig {
+  position: absolute; width: 148px; height: 114px; left: 0; top: 0; opacity: 0;
+  pointer-events: none;
+  transition: left .85s cubic-bezier(.22, .9, .3, 1), top .85s cubic-bezier(.22, .9, .3, 1), opacity .3s ease;
 }
-#hedwig { transition: left .38s cubic-bezier(.34, 1.45, .64, 1), top .38s cubic-bezier(.34, 1.45, .64, 1), opacity .3s ease; }
 #hedwig.on { opacity: 1; }
-#hedwig img, #hedwig-ghost img {
-  display: block; width: 100%; height: auto;
+#hedwig canvas {
+  display: block; width: 148px; height: 114px;
   filter: drop-shadow(0 5px 9px rgba(0,0,0,.55));
 }
-#hedwig .owl-hop { display: block; transform-origin: 50% 92%; animation: owlPerch 3.4s ease-in-out infinite; }
-#hedwig.hop .owl-hop { animation: owlHop .38s ease, owlPerch 3.4s ease-in-out infinite; }
-@keyframes owlHop {
-  0%   { transform: translateY(0); }
-  40%  { transform: translateY(-18px); }
-  100% { transform: translateY(0); }
-}
-@keyframes owlPerch {
-  0%, 100% { transform: rotate(-2deg); }
-  50%      { transform: rotate(2deg) translateY(-1px); }
-}
-#hedwig-ghost { opacity: 0; transition: opacity .7s ease; }
 
 /* ---------- Home ---------- */
 .home { min-height: 100vh; padding: 32px 56px 20px; display: flex; flex-direction: column; position: relative; z-index: 1; }
@@ -285,7 +272,8 @@ body.kiosk .toolbar { display: none; }
   .icon-label { font-size: 20px; }
   .weather { min-width: 0; }
   .wx-temp { font-size: 42px; }
-  #hedwig, #hedwig-ghost { width: 56px; }
+  #hedwig { width: 105px; height: 81px; }
+  #hedwig canvas { width: 105px; height: 81px; }
 }
 /* On shorter screens the draw page's explainer note hides so the toolbar
    (the part you actually tap) always fits without scrolling. */
@@ -296,10 +284,10 @@ body.kiosk .toolbar { display: none; }
 /* ---------- Reduced motion: still image, no drift, twinkle, mist or hops ---------- */
 @media (prefers-reduced-motion: reduce) {
   .backdrop, .backdrop-img, .fx::before, .fx::after, .sparkles span,
-  .windows span, #hedwig .owl-hop, #hedwig.hop .owl-hop {
+  .windows span {
     animation: none !important;
   }
-  #hedwig, #hedwig-ghost { transition: none; }
+  #hedwig { transition: none; }
   body.zooming .backdrop-img { transform: scale(1.06); }
 }
 

@@ -43,14 +43,13 @@
   <span style="--x:66%;--y:74%;--d:15s;--dl:2s">✦</span>
   <span style="--x:84%;--y:70%;--d:20s;--dl:5s">✦</span>
 </div>
-<!-- Hedwig: a photographic snowy owl that perches on the focused icon
-     and hops to the next one, leaving a fading ghost behind.
-     NOTE: these two divs must stay direct children of <body> (outside
-     <main>) with NO z-index — the screen blend that drops the photo's black
-     background only works against the root backdrop; inside .home's stacking
-     context the black would stay black. -->
-<div id="hedwig-ghost" aria-hidden="true"><img src="assets/hedwig.jpg" alt=""></div>
-<div id="hedwig" aria-hidden="true"><span class="owl-hop"><img src="assets/hedwig.jpg" alt="Hedwig the snowy owl"></span></div>
+<!-- Hedwig: the creator's real animated snowy owl (sprite sheets from
+     the Castle Home assets). A <canvas> plays the idle loop while she
+     rests and the hop animation when focus moves. The sheets are
+     background-removed, so transparency is native — no screen blend.
+     NOTE: this div must stay a direct child of <body> (outside <main>)
+     with NO z-index, like the old photo version. -->
+<div id="hedwig" aria-hidden="true"><canvas id="owl-canvas" width="148" height="114"></canvas></div>
 <main class="home" id="home">
   <header class="topbar">
     <div class="clock-block">
@@ -107,6 +106,7 @@
 
   <footer class="hint">Use the remote's arrow keys to move · OK to open · Back to return</footer>
 </main>
+<script src="assets/owl/owl.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
