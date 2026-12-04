@@ -99,19 +99,17 @@
   /* ---------- Hedwig: the creator's real animated snowy owl ----------
      Sprite sheets from the Castle Home assets (owl.js frame data).
      She idles (12 fps loop: head turns, blinks) while focus rests, and
-     plays the hop (85 frames) when focus moves to another icon. The hop
-     is a real leap — crouch, wings spread, arc, land — so the div's slide
-     and the hop run together (~0.35s) and she lands as she arrives.
-     The hop is deliberately fast: the old ~0.9s hop felt like seconds on
-     the weak Fire Stick WebView, so she now snaps to the next icon like
-     the reel instead of floating across.
+     on a focus move she does a jump-cut hop: three key frames (leave,
+     wings spread, land) over ~130ms, and the div snaps to the new icon
+     instantly — no slide, no 85-frame flight. The full hop was driven by
+     a 24fps interval and took seconds on the weak Fire Stick WebView;
+     the cut is timer-light and lands in ~130ms even there.
      The canvas is a direct child of <body>, positioned against the
      viewport, so placeOwl uses viewport coords. */
   var owl = document.getElementById('hedwig');
   var owlCanvas = document.getElementById('owl-canvas');
   var octx = owlCanvas ? owlCanvas.getContext('2d') : null;
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var zoomTimer = null;
   /* Canvas is 148x114: the idle sheet draws 78px wide, the hop sheet
      124px wide, both 114px tall, feet anchored at the same canvas point
      (62, 112) via each sheet's footX/footY — so both animations perch
@@ -120,7 +118,9 @@
      right edge, and a 124px canvas clipped the wingtip. */
   var OWL = window.OWL_SHEETS || null;
   var CANVAS_W = 148, DISPLAY_H = 114, FOOT_X = 62, FOOT_Y = 112;
-  var HOP_STEP = 12; /* content frames per 24fps tick: full hop ~0.33s (8 ticks) */
+  /* Jump-cut hop: key frames [leave, wings spread] then land (~130ms). */
+  var HOP_CUT = [10, 45];
+  var hopTimer = null;
   var owlImgs = {}, owlMode = 'idle', owlFrame = 0, owlTickN = 0, owlTimer = null;
   function owlScale(sheet) { return DISPLAY_H / sheet.ch; }
   function drawOwlFrame(name, frame) {
@@ -142,13 +142,9 @@
     drawOwlFrame('idle', 0);
   }
   function owlTick() {
-    if (!OWL) return;
+    if (!OWL || owlMode === 'hop') return; /* hop is timer-driven; never clobber its frames */
     owlTickN++;
-    if (owlMode === 'hop') {
-      owlFrame += HOP_STEP;
-      if (owlFrame >= OWL.hop.n) { owlShowIdle(); return; }
-      drawOwlFrame('hop', owlFrame);
-    } else if (owlTickN % 2 === 0) {
+    if (owlTickN % 2 === 0) {
       /* Idle runs at 12 fps: one frame every other 24fps tick. */
       owlFrame = (owlFrame + 1) % OWL.idle.n;
       drawOwlFrame('idle', owlFrame);
@@ -156,7 +152,7 @@
   }
   function owlPlayHop(movingLeft) {
     if (!OWL || reducedMotion) return;
-    owlMode = 'hop'; owlFrame = 0;
+    owlMode = 'hop';
     /* Flip the leap so it arcs toward the new icon when moving left.
        Mirror around the feet point (scaled to the laid-out canvas size)
        so the perch point doesn't move. */
@@ -166,7 +162,14 @@
       owlCanvas.style.transformOrigin = ox + 'px ' + oy + 'px';
       owlCanvas.style.transform = movingLeft ? 'scaleX(-1)' : '';
     }
-    drawOwlFrame('hop', 0);
+    /* Jump-cut: leave frame, wings-spread frame, then land — ~130ms.
+       Two short timers, no interval, so a slow device can't stretch it. */
+    if (hopTimer) clearTimeout(hopTimer);
+    drawOwlFrame('hop', HOP_CUT[0]);
+    hopTimer = setTimeout(function () {
+      drawOwlFrame('hop', HOP_CUT[1]);
+      hopTimer = setTimeout(function () { owlShowIdle(); }, 65);
+    }, 65);
   }
   function owlStart() {
     if (!OWL) return;
@@ -179,18 +182,29 @@
     mode: function () { return owlMode; },
     frame: function () { return owlFrame; }
   };
-  /* Preload both sheets after first paint so they never block it. */
-  window.addEventListener('load', function () {
+  /* Preload both sheets immediately (scripts run at the end of <body>,
+     so the DOM is parsed) — not on window load, so the owl appears as
+     soon as the sheets arrive instead of waiting for every asset. A
+     failed sheet retries once, so a slow/flaky connection doesn't leave
+     her invisible. */
+  (function owlPreload() {
     if (!OWL) return;
     ['idle', 'hop'].forEach(function (name) {
       var img = new Image();
+      var retried = false;
       img.onload = function () {
         if (name === 'idle') { owlStart(); owlShowIdle(); }
+      };
+      img.onerror = function () {
+        if (!retried) {
+          retried = true;
+          setTimeout(function () { img.src = OWL[name].src; }, 600);
+        }
       };
       img.src = OWL[name].src;
       owlImgs[name] = img;
     });
-  });
+  })();
   /* Owl perches ON the focused icon: her feet land on the top edge of the
      icon's visible glyph, so placeOwl measures the SVG's own bounding box
      (getBBox) — the glyphs sit at different heights inside their viewBoxes
@@ -223,19 +237,19 @@
     var newLeft = r.left + r.width / 2 - fx;
     /* Feet sit 4px inside the glyph's top edge. */
     var newTop = top - fy + 4;
-    if (hop && !reducedMotion && owl.classList.contains('on')) {
+    /* Move first (no slide transition — the div snaps instantly), then
+       play the jump-cut hop at the new perch. The hop only plays when
+       she was already perched; the first placement just lands her. */
+    var wasOn = owl.classList.contains('on');
+    var movingLeft = false;
+    if (hop && !reducedMotion && wasOn) {
       var oldLeft = parseFloat(owl.style.left);
-      owlPlayHop(isFinite(oldLeft) && newLeft < oldLeft);
+      movingLeft = isFinite(oldLeft) && newLeft < oldLeft;
     }
     owl.style.left = newLeft + 'px';
     owl.style.top = newTop + 'px';
     owl.classList.add('on');
-    /* Gentle zoom toward the icon row, easing back out after a beat. */
-    if (!reducedMotion) {
-      document.body.classList.add('zooming');
-      if (zoomTimer) clearTimeout(zoomTimer);
-      zoomTimer = setTimeout(function () { document.body.classList.remove('zooming'); }, 1500);
-    }
+    if (hop && !reducedMotion && wasOn) owlPlayHop(movingLeft);
   }
   grid.addEventListener('focusin', function (e) {
     if (e.target && e.target.classList.contains('icon')) placeOwl(e.target, true);
@@ -244,7 +258,15 @@
     var cur = document.activeElement;
     if (cur && cur.classList && cur.classList.contains('icon')) placeOwl(cur, false);
   });
-  /* Start with the first tile focused so the remote works immediately. */
+  /* Start with the first tile focused so the remote works immediately.
+     Place her as soon as the script runs (DOM is parsed — scripts sit
+     at the end of <body>), not only on window load, so she's perched
+     even while big assets are still arriving; the load handler
+     re-places her once everything has settled. */
+  (function owlPlaceNow() {
+    var items = focusables();
+    if (items.length) { items[0].focus(); placeOwl(items[0], false); }
+  })();
   window.addEventListener('load', function () {
     var items = focusables();
     if (items.length) { items[0].focus(); placeOwl(items[0], false); }
