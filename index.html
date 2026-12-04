@@ -66,6 +66,17 @@
     </div>
   </header>
 
+  <!-- Live board preview: the shared drawing, scaled down, updating live.
+       A plain link, NOT part of the D-pad spatial nav (app.js only moves
+       among #grid .icon) — tap/click (or Tab + Enter) opens the board. -->
+  <a class="mini-board" href="draw.html?kiosk=1" aria-label="Open the Drawing Board">
+    <span class="mini-board-frame">
+      <canvas id="miniBoard"></canvas>
+      <span class="mini-board-empty" id="miniBoardEmpty">Nothing yet — draw from your phone</span>
+    </span>
+    <span class="mini-board-label">Drawing Board <span class="mini-board-live" id="miniBoardLive" hidden>● Live</span></span>
+  </a>
+
   <!-- Bare icon row: solid candle-gold silhouettes, no boxes, no borders —
        like the reel. Intent links open the native Fire TV app; if the app
        is not installed, Fire OS opens the S.browser_fallback_url instead. -->
@@ -104,9 +115,12 @@
     </a>
   </nav>
 
-  <footer class="hint">Use the remote's arrow keys to move · OK to open · Back to return</footer>
+  <footer class="hint">Use the remote's arrow keys to move · OK to open · Back to return<span class="remote-line">Control from your phone: tv-home-cab.pages.dev/remote.html</span></footer>
 </main>
 <script src="assets/owl/owl.js"></script>
 <script src="app.js"></script>
+<script src="config.js"></script>
+<script src="miniboard.js"></script>
+<script src="remote-listener.js"></script>
 </body>
 </html>

@@ -1,7 +1,11 @@
 /* What Should We Watch? — a rules-based picker, not an AI.
  * It filters data/watchlist.json by mood + length + who's watching, then
  * picks at random from the matches. If nothing matches, it relaxes the
- * length first, then falls back to mood-only matches and says so. */
+ * length first, then falls back to mood-only matches and says so.
+ * Remote / D-pad: the same spatial navigation as the Library, so the
+ * physical remote — and the phone remote, whose keys arrive as synthetic
+ * keydowns via remote-listener.js — move between pills and buttons.
+ * Back/Escape returns home. */
 (function () {
   'use strict';
 
@@ -73,7 +77,7 @@
       note = 'Nothing fit that length — closest by mood';
     }
     if (!pool.length) {
-      pool = titles.filter(function (t) { return !sel.mood || t.moods.indexOf(sel.mood) !== -1; });
+      pool = titles.filter(function (t) { return !sel.mood || t.moods.indexOf(sel.mood) === -1; });
       note = 'Nothing fit all three — by mood only';
     }
     if (!pool.length) { pool = titles.slice(); note = 'No filters matched — any of these'; }
@@ -103,11 +107,47 @@
   document.getElementById('suggestBtn').addEventListener('click', suggest);
   againBtn.addEventListener('click', suggest);
 
-  /* Remote / D-pad: arrow keys move between pills and buttons by focus order. */
+  /* ---------- Remote / D-pad: spatial navigation (same as the Library) ----------
+     The physical remote moves focus on this page through the browser's
+     native spatial navigation — but synthetic keydowns (from the phone
+     remote via remote-listener.js) don't trigger that, so the page needs
+     its own arrow handling for the remote to work here. */
+  function focusables() {
+    var all = Array.prototype.slice.call(document.querySelectorAll('#watchPage a, #watchPage button'));
+    return all.filter(function (el) { return el.offsetParent !== null && !el.disabled && !el.hidden; });
+  }
+  function rectOf(el) { return el.getBoundingClientRect(); }
+  function moveFocus(dir) {
+    var items = focusables();
+    var cur = document.activeElement;
+    if (!cur || items.indexOf(cur) === -1) { items[0].focus(); return; }
+    var r = rectOf(cur), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var best = null, bestScore = Infinity;
+    items.forEach(function (el) {
+      if (el === cur) return;
+      var q = rectOf(el), qx = q.left + q.width / 2, qy = q.top + q.height / 2;
+      var dx = qx - cx, dy = qy - cy;
+      var primary, secondary;
+      if (dir === 'left') { if (dx >= -4) return; primary = -dx; secondary = Math.abs(dy); }
+      if (dir === 'right') { if (dx <= 4) return; primary = dx; secondary = Math.abs(dy); }
+      if (dir === 'up') { if (dy >= -4) return; primary = -dy; secondary = Math.abs(dx); }
+      if (dir === 'down') { if (dy <= 4) return; primary = dy; secondary = Math.abs(dx); }
+      var score = primary * 3 + secondary;
+      if (score < bestScore) { bestScore = score; best = el; }
+    });
+    if (best) best.focus();
+  }
   document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    var el = document.activeElement;
-    if (el && el.classList && el.classList.contains('alt')) { e.preventDefault(); el.click(); }
+    var map = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+    if (map[e.key]) { e.preventDefault(); moveFocus(map[e.key]); return; }
+    if (e.key === 'Enter' || e.key === ' ') {
+      var el = document.activeElement;
+      if (el && el.classList && el.classList.contains('alt')) { e.preventDefault(); el.click(); }
+      return;
+    }
+    if (e.key === 'Escape' || e.key === 'Backspace') {
+      window.location.href = 'index.html';
+    }
   });
 
   fetch('data/watchlist.json')

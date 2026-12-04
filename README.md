@@ -17,9 +17,14 @@ the stick talks to it over wifi.
   bottles). Browse with the arrows, open a book to see the film, watch it
   on Stremio, or pick it for tonight.
 - **Drawing Board** (`draw.html`) — one shared canvas. Open the same page on
-  a phone and draw; strokes show up on the TV live. Sync runs on Supabase
-  Realtime Broadcast (same project the other apps use) with a same-browser
-  fallback, and the board is saved on each device.
+  a phone and draw; strokes show up on the TV live. Pen (6 colors incl.
+  gold) and eraser, three brush sizes, undo, two-tap clear, smooth strokes.
+  Sync runs on Supabase Realtime Broadcast (same project the other apps
+  use) with a same-browser fallback, and the board is saved on each device.
+  The home screen shows a live mini-board preview of the shared drawing.
+- **Phone Remote** (`remote.html`) — open it on a phone to control the TV:
+  D-pad, OK, Back, Home, and quick-jump buttons for all eight apps. It talks
+  to the TV over the same live channel as the drawing board.
 - **What Should We Watch?** (`watch.html`) — pick a mood, a length and who's
   watching; the picker filters `data/watchlist.json` and picks at random.
   It is a rules-based picker, not an AI.

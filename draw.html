@@ -19,11 +19,16 @@
   <div class="board-wrap">
     <canvas id="board" aria-label="Shared drawing canvas"></canvas>
     <div class="toolbar" id="toolbar" role="toolbar" aria-label="Drawing tools">
+      <button class="tool" data-tool="pen" aria-pressed="true">Pen</button>
+      <button class="tool" data-tool="eraser" aria-pressed="false">Eraser</button>
+      <span class="tool-sep" aria-hidden="true"></span>
       <button class="swatch" data-color="#ffffff" style="background:#ffffff" aria-pressed="true" aria-label="White pen"></button>
+      <button class="swatch" data-color="#d4a437" style="background:#d4a437" aria-pressed="false" aria-label="Gold pen"></button>
       <button class="swatch" data-color="#ffd166" style="background:#ffd166" aria-pressed="false" aria-label="Yellow pen"></button>
       <button class="swatch" data-color="#ff6b9d" style="background:#ff6b9d" aria-pressed="false" aria-label="Pink pen"></button>
       <button class="swatch" data-color="#6ec1ff" style="background:#6ec1ff" aria-pressed="false" aria-label="Blue pen"></button>
       <button class="swatch" data-color="#7ee081" style="background:#7ee081" aria-pressed="false" aria-label="Green pen"></button>
+      <span class="tool-sep" aria-hidden="true"></span>
       <button class="pill" data-size="4" aria-pressed="false">Thin</button>
       <button class="pill" data-size="10" aria-pressed="true">Medium</button>
       <button class="pill" data-size="20" aria-pressed="false">Thick</button>
@@ -32,9 +37,10 @@
       <button class="btn ghost" id="clearBtn">Clear board</button>
     </div>
   </div>
-  <p class="rules-note">One shared board for the house. Anything drawn on a phone shows up on the TV within a second, and the other way round. The board is saved on each device, so it survives a reload.</p>
+  <p class="rules-note">One shared board for the house. Anything drawn on a phone shows up on the TV within a second, and the other way round. The board is saved on each device, so it survives a reload. Pick a color and a brush size, or the eraser to rub a stroke out. Undo takes back the last stroke — for everyone. Clear asks first, so a stray tap can't wipe the family's drawing.</p>
 </main>
 <script src="config.js"></script>
 <script src="draw.js"></script>
+<script src="remote-listener.js"></script>
 </body>
 </html>

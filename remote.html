@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>TV Remote — TV Home</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"><div class="backdrop-img"></div></div>
+<div class="fx" aria-hidden="true"></div>
+<main class="page remote-page" id="remotePage">
+  <header class="page-head">
+    <h1 class="page-title">TV Remote</h1>
+    <span class="status-pill" id="remoteStatus">Connecting…</span>
+  </header>
+  <p class="remote-note">Every tap lands on the TV — move Hedwig, open apps, go back.</p>
+
+  <div class="dpad" role="group" aria-label="Direction pad">
+    <span></span>
+    <button class="dpad-btn" data-key="ArrowUp" aria-label="Up">▲</button>
+    <span></span>
+    <button class="dpad-btn" data-key="ArrowLeft" aria-label="Left">◀</button>
+    <button class="dpad-btn ok" data-key="Enter" aria-label="OK">OK</button>
+    <button class="dpad-btn" data-key="ArrowRight" aria-label="Right">▶</button>
+    <span></span>
+    <button class="dpad-btn" data-key="ArrowDown" aria-label="Down">▼</button>
+    <span></span>
+  </div>
+  <div class="remote-row">
+    <button class="btn ghost remote-nav" data-key="Escape">← Back</button>
+    <button class="btn ghost remote-nav" data-key="Home">⌂ Home</button>
+  </div>
+
+  <h2 class="remote-sub">Open on the TV</h2>
+  <div class="remote-apps" id="remoteApps">
+    <button class="remote-app" data-app="Stremio" aria-label="Open Stremio on the TV">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M16 8 L94 50 L16 92 Z M54 24 L68 24 L44 76 L30 76 Z"/></svg>
+      <span>Stremio</span>
+    </button>
+    <button class="remote-app" data-app="Jellyfin" aria-label="Open Jellyfin on the TV">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round" d="M32 16 L86 50 L32 84 Z"/></svg>
+      <span>Jellyfin</span>
+    </button>
+    <button class="remote-app" data-app="YouTube" aria-label="Open YouTube on the TV">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="22" width="88" height="56" rx="14" fill="currentColor"/><path d="M42 36 L70 50 L42 64 Z" fill="#0a0e1a"/></svg>
+      <span>YouTube</span>
+    </button>
+    <button class="remote-app" data-app="Prime Video" aria-label="Open Prime Video on the TV">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 48 C34 78, 66 80, 88 50" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M88 50 L74 44 L82 62 Z" fill="currentColor"/></svg>
+      <span>Prime Video</span>
+    </button>
+    <button class="remote-app" data-app="Netflix" aria-label="Open Netflix on the TV">
+      <svg viewBox="0 0 110 100" aria-hidden="true"><path fill="currentColor" d="M22 8 h16 v84 h-16 z M72 8 h16 v84 h-16 z M22 8 h16 l64 84 h-16 z"/></svg>
+      <span>Netflix</span>
+    </button>
+    <button class="remote-app" data-app="Drawing Board" aria-label="Open the Drawing Board on the TV">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M80 6 C64 12 42 32 32 56 C26 70 24 82 26 92 L18 100 L28 92 C34 82 42 66 56 48 C68 32 76 16 80 6 Z"/><path d="M24 96 L76 14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      <span>Drawing Board</span>
+    </button>
+    <button class="remote-app" data-app="What Should We Watch?" aria-label="Open What Should We Watch on the TV">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 6 L59 41 L94 50 L59 59 L50 94 L41 59 L6 50 L41 41 Z"/></svg>
+      <span>What to Watch</span>
+    </button>
+    <button class="remote-app" data-app="Library" aria-label="Open the Library on the TV">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 18 C40 10 24 10 12 15 V86 C24 81 40 81 50 89 C60 81 76 81 88 86 V15 C76 10 60 10 50 18 Z"/></svg>
+      <span>Library</span>
+    </button>
+  </div>
+
+  <p class="rules-note">Keep this page open while you watch. No sign-in — it talks to the TV over the same live channel as the drawing board.</p>
+</main>
+<script src="config.js"></script>
+<script src="remote.js"></script>
+</body>
+</html>
