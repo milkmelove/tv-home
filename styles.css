@@ -1,0 +1,139 @@
+/* TV Home — 10-foot UI. Designed for 1920x1080, scales down fine. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: #0e1116;
+  color: #f2f4f8;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+
+/* ---------- Home ---------- */
+.home { min-height: 100vh; padding: 40px 56px 28px; display: flex; flex-direction: column; }
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; }
+.clock { font-size: 96px; font-weight: 700; line-height: 1; letter-spacing: -2px; }
+.date { font-size: 30px; color: #aab4c4; margin-top: 10px; }
+.weather { text-align: right; min-width: 380px; }
+.wx-now { display: flex; align-items: baseline; justify-content: flex-end; gap: 14px; }
+.wx-glyph { font-size: 56px; }
+.wx-temp { font-size: 72px; font-weight: 700; line-height: 1; }
+.wx-sub { font-size: 24px; color: #aab4c4; margin-top: 6px; }
+.wx-days { display: flex; gap: 22px; justify-content: flex-end; margin-top: 14px; font-size: 21px; color: #c6cfdb; }
+.wx-days span b { color: #f2f4f8; }
+
+.grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 26px;
+  margin-top: 44px;
+  align-content: center;
+}
+.tile {
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  min-height: 210px; padding: 28px 30px; border-radius: 22px;
+  background: #1a1f2a; border: 3px solid transparent;
+  transition: transform .12s ease, border-color .12s ease, background .12s ease;
+  cursor: pointer;
+}
+.tile-glyph { font-size: 54px; line-height: 1; margin-bottom: 16px; }
+.tile-name { font-size: 36px; font-weight: 700; line-height: 1.15; }
+.tile-sub { font-size: 22px; color: #aab4c4; margin-top: 8px; }
+.tile.stremio { background: #5b2d8e; }
+.tile.jellyfin { background: #0d4f8b; }
+.tile.youtube { background: #8f1d1d; }
+.tile.prime { background: #0f79af; }
+.tile.netflix { background: #1f1f1f; border-color: #3a3a3a; }
+.tile.board { background: #14532d; }
+.tile.watch { background: #7c2d12; }
+/* Visible focus: remote / keyboard navigation must always show where you are. */
+.tile:focus, .tile:focus-visible, .tile.focused,
+.pill:focus, .pill:focus-visible, .pill.focused,
+.btn:focus, .btn:focus-visible, .btn.focused {
+  outline: none;
+  border-color: #ffd166;
+  box-shadow: 0 0 0 5px rgba(255, 209, 102, .45);
+  transform: scale(1.04);
+  z-index: 2;
+}
+.hint { text-align: center; color: #7d8898; font-size: 20px; margin-top: 34px; }
+
+/* ---------- Shared sub-pages ---------- */
+.page { min-height: 100vh; padding: 36px 56px 28px; display: flex; flex-direction: column; }
+.page-head { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.page-title { font-size: 52px; font-weight: 700; }
+.back-link {
+  display: inline-block; font-size: 26px; padding: 12px 26px; border-radius: 999px;
+  background: #1a1f2a; border: 3px solid #333d4e;
+}
+.btn {
+  font-size: 28px; font-weight: 700; padding: 16px 34px; border-radius: 999px;
+  background: #ffd166; color: #1a1a1a; border: 3px solid transparent; cursor: pointer;
+}
+.btn.ghost { background: #1a1f2a; color: #f2f4f8; border-color: #333d4e; }
+.pill {
+  font-size: 26px; padding: 14px 26px; border-radius: 999px; cursor: pointer;
+  background: #1a1f2a; border: 3px solid #333d4e;
+}
+.pill[aria-pressed="true"] { background: #ffd166; color: #1a1a1a; border-color: #ffd166; }
+.status-pill { font-size: 22px; padding: 10px 20px; border-radius: 999px; background: #333d4e; }
+.status-pill.live { background: #14532d; }
+.status-pill.offline { background: #7c2d12; }
+
+/* ---------- Drawing board ---------- */
+/* #drawPage gets a definite height (not just min-height): without it the
+   <canvas> falls back to its intrinsic 2:1 aspect ratio and pushes the
+   toolbar below the fold. */
+#drawPage { height: 100vh; }
+.board-wrap { flex: 1; display: flex; flex-direction: column; gap: 12px; margin-top: 14px; min-height: 0; }
+#board {
+  flex: 1; width: 100%; min-height: 320px;
+  background: #161a22; border: 3px solid #2a3342; border-radius: 18px;
+  touch-action: none; cursor: crosshair;
+}
+.toolbar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.toolbar .swatch {
+  width: 56px; height: 56px; border-radius: 50%; border: 4px solid transparent; cursor: pointer;
+}
+.toolbar .swatch[aria-pressed="true"] { border-color: #ffd166; transform: scale(1.12); }
+.toolbar .spacer { flex: 1; }
+.kiosk-hint { font-size: 24px; color: #aab4c4; text-align: center; padding: 10px 0 2px; }
+.kiosk-hint b { color: #ffd166; }
+body.kiosk .toolbar { display: none; }
+
+/* ---------- Movie picker ---------- */
+.pick-groups { display: flex; flex-direction: column; gap: 30px; margin-top: 30px; }
+.pick-group h2 { font-size: 28px; color: #aab4c4; margin-bottom: 14px; }
+.pick-row { display: flex; flex-wrap: wrap; gap: 14px; }
+.pick-actions { display: flex; gap: 18px; margin-top: 36px; align-items: center; }
+.result { margin-top: 36px; background: #1a1f2a; border: 3px solid #2a3342; border-radius: 22px; padding: 30px 34px; }
+.result .r-label { font-size: 22px; color: #aab4c4; text-transform: uppercase; letter-spacing: 2px; }
+.result .r-title { font-size: 56px; font-weight: 700; margin-top: 8px; }
+.result .r-meta { font-size: 26px; color: #c6cfdb; margin-top: 10px; }
+.result .r-why { font-size: 24px; margin-top: 14px; line-height: 1.5; }
+.alts { display: flex; gap: 18px; margin-top: 26px; flex-wrap: wrap; }
+.alt {
+  flex: 1; min-width: 280px; background: #12161d; border: 3px solid #2a3342;
+  border-radius: 16px; padding: 20px 24px; cursor: pointer; text-align: left;
+}
+.alt .a-title { font-size: 28px; font-weight: 700; }
+.alt .a-meta { font-size: 21px; color: #aab4c4; margin-top: 6px; }
+.rules-note { margin-top: 14px; font-size: 20px; color: #7d8898; line-height: 1.5; max-width: 1100px; }
+.error-note { margin-top: 20px; font-size: 22px; color: #f0a35e; }
+
+@media (max-width: 1100px) {
+  .home, .page { padding: 24px 28px 18px; }
+  .clock { font-size: 64px; }
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .tile { min-height: 170px; }
+  .tile-name { font-size: 28px; }
+  .weather { min-width: 0; }
+  .wx-temp { font-size: 52px; }
+}
+/* On shorter screens the draw page's explainer note hides so the toolbar
+   (the part you actually tap) always fits without scrolling. */
+@media (max-height: 1150px) {
+  #drawPage .rules-note { display: none; }
+}

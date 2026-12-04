@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Should We Watch? — TV Home</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="page" id="watchPage">
+  <header class="page-head">
+    <a class="back-link" href="index.html">← Home</a>
+    <h1 class="page-title">What Should We Watch?</h1>
+    <span class="status-pill">The picker</span>
+  </header>
+
+  <div class="pick-groups">
+    <section class="pick-group" aria-label="Mood">
+      <h2>How are we feeling?</h2>
+      <div class="pick-row" id="moodRow">
+        <button class="pill" data-value="funny" aria-pressed="false">Funny</button>
+        <button class="pill" data-value="thrilling" aria-pressed="false">Thrilling</button>
+        <button class="pill" data-value="feel-good" aria-pressed="false">Feel-good</button>
+        <button class="pill" data-value="scary" aria-pressed="false">Scary</button>
+        <button class="pill" data-value="action" aria-pressed="false">Action</button>
+        <button class="pill" data-value="cozy" aria-pressed="false">Cozy</button>
+      </div>
+    </section>
+    <section class="pick-group" aria-label="Length">
+      <h2>How long?</h2>
+      <div class="pick-row" id="lengthRow">
+        <button class="pill" data-value="short" aria-pressed="false">Under 90 min</button>
+        <button class="pill" data-value="medium" aria-pressed="false">About 2 hours</button>
+        <button class="pill" data-value="long" aria-pressed="false">Long night</button>
+      </div>
+    </section>
+    <section class="pick-group" aria-label="Who is watching">
+      <h2>Who's watching?</h2>
+      <div class="pick-row" id="whoRow">
+        <button class="pill" data-value="couple" aria-pressed="false">Just us</button>
+        <button class="pill" data-value="family" aria-pressed="false">With the girls</button>
+        <button class="pill" data-value="solo" aria-pressed="false">Just me</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="pick-actions">
+    <button class="btn" id="suggestBtn">Suggest something</button>
+    <button class="btn ghost" id="againBtn" hidden>Another one</button>
+  </div>
+
+  <div class="result" id="result" hidden>
+    <div class="r-label" id="rLabel">Tonight's pick</div>
+    <div class="r-title" id="rTitle"></div>
+    <div class="r-meta" id="rMeta"></div>
+    <div class="r-why" id="rWhy"></div>
+    <div class="alts" id="rAlts"></div>
+  </div>
+  <p class="error-note" id="loadError" hidden></p>
+
+  <p class="rules-note">How it works: the picker filters a list of movies by the mood, length and
+  who's watching, then picks one at random from what matches. It is not an AI,
+  there is no tracking and no "thinking" — just the list. The list lives in <code>data/watchlist.json</code>; it starts
+  with a starter set, and it can be replaced with the titles from your own Jellyfin library
+  later (see the README for how).</p>
+</main>
+<script src="watch.js"></script>
+</body>
+</html>

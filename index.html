@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV Home</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="home" id="home">
+  <header class="topbar">
+    <div class="clock-block">
+      <div class="clock" id="clock">--:--</div>
+      <div class="date" id="date">&nbsp;</div>
+    </div>
+    <div class="weather" id="weather" aria-live="polite">
+      <div class="wx-now"><span class="wx-glyph" id="wxGlyph">…</span><span class="wx-temp" id="wxTemp">--°</span></div>
+      <div class="wx-sub" id="wxSub">Loading weather…</div>
+      <div class="wx-days" id="wxDays"></div>
+    </div>
+  </header>
+
+  <nav class="grid" id="grid" aria-label="Apps">
+    <!-- App tiles: intent:// links open the native Fire TV app; if the app is
+         not installed, Fire OS opens the S.browser_fallback_url instead. -->
+    <a class="tile app stremio" href="intent://#Intent;package=com.stremio.one;S.browser_fallback_url=https%3A%2F%2Fweb.stremio.com%2F;end" data-app="Stremio">
+      <span class="tile-glyph">▶</span><span class="tile-name">Stremio</span><span class="tile-sub">Movies &amp; shows</span>
+    </a>
+    <a class="tile app jellyfin" href="intent://#Intent;package=org.jellyfin.androidtv;S.browser_fallback_url=http%3A%2F%2F192.168.1.42%3A8096%2F;end" data-app="Jellyfin">
+      <span class="tile-glyph">▣</span><span class="tile-name">Jellyfin</span><span class="tile-sub">Our media server</span>
+    </a>
+    <a class="tile app youtube" href="intent://#Intent;package=com.google.android.youtube.tv;S.browser_fallback_url=https%3A%2F%2Fwww.youtube.com%2Ftv;end" data-app="YouTube">
+      <span class="tile-glyph">►</span><span class="tile-name">YouTube</span><span class="tile-sub">Videos</span>
+    </a>
+    <a class="tile app prime" href="intent://#Intent;package=com.amazon.amazonvideo.livingroom;S.browser_fallback_url=https%3A%2F%2Fapp.primevideo.com%2F;end" data-app="Prime Video">
+      <span class="tile-glyph">▶</span><span class="tile-name">Prime Video</span><span class="tile-sub">Amazon</span>
+    </a>
+    <a class="tile app netflix" href="intent://#Intent;package=com.netflix.ninja;S.browser_fallback_url=https%3A%2F%2Fwww.netflix.com%2F;end" data-app="Netflix">
+      <span class="tile-glyph">N</span><span class="tile-name">Netflix</span><span class="tile-sub">Shows &amp; movies</span>
+    </a>
+    <a class="tile feature board" href="draw.html?kiosk=1" data-app="Drawing Board">
+      <span class="tile-glyph">✎</span><span class="tile-name">Drawing Board</span><span class="tile-sub">Draw from your phone</span>
+    </a>
+    <a class="tile feature watch" href="watch.html" data-app="What Should We Watch?">
+      <span class="tile-glyph">?</span><span class="tile-name">What Should We Watch?</span><span class="tile-sub">Pick a movie</span>
+    </a>
+  </nav>
+
+  <footer class="hint">Use the remote's arrow keys to move · OK to open · Back to return</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

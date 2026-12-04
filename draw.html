@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawing Board — TV Home</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="page" id="drawPage">
+  <header class="page-head">
+    <a class="back-link" href="index.html">← Home</a>
+    <h1 class="page-title">Drawing Board</h1>
+    <span class="status-pill" id="syncStatus">Connecting…</span>
+  </header>
+  <div class="kiosk-hint" id="kioskHint" hidden>Draw from your phone — open this same page on your phone and draw. Strokes show up here live.</div>
+  <div class="board-wrap">
+    <canvas id="board" aria-label="Shared drawing canvas"></canvas>
+    <div class="toolbar" id="toolbar" role="toolbar" aria-label="Drawing tools">
+      <button class="swatch" data-color="#ffffff" style="background:#ffffff" aria-pressed="true" aria-label="White pen"></button>
+      <button class="swatch" data-color="#ffd166" style="background:#ffd166" aria-pressed="false" aria-label="Yellow pen"></button>
+      <button class="swatch" data-color="#ff6b9d" style="background:#ff6b9d" aria-pressed="false" aria-label="Pink pen"></button>
+      <button class="swatch" data-color="#6ec1ff" style="background:#6ec1ff" aria-pressed="false" aria-label="Blue pen"></button>
+      <button class="swatch" data-color="#7ee081" style="background:#7ee081" aria-pressed="false" aria-label="Green pen"></button>
+      <button class="pill" data-size="4" aria-pressed="false">Thin</button>
+      <button class="pill" data-size="10" aria-pressed="true">Medium</button>
+      <button class="pill" data-size="20" aria-pressed="false">Thick</button>
+      <span class="spacer"></span>
+      <button class="btn ghost" id="undoBtn">Undo</button>
+      <button class="btn ghost" id="clearBtn">Clear board</button>
+    </div>
+  </div>
+  <p class="rules-note">One shared board for the house. Anything drawn on a phone shows up on the TV within a second, and the other way round. The board is saved on each device, so it survives a reload.</p>
+</main>
+<script src="config.js"></script>
+<script src="draw.js"></script>
+</body>
+</html>
