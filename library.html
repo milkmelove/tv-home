@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Library — TV Home</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- Library backdrop: a painted wooden shelf wall (static — no drift, so the
+     painted shelf ledge stays put under the HTML books). -->
+<div class="backdrop lib" aria-hidden="true"><div class="backdrop-img"></div></div>
+<main class="page lib-page" id="libPage">
+  <header class="page-head">
+    <a class="back-link" href="index.html" id="backLink">← Home</a>
+    <h1 class="page-title">The Library</h1>
+    <span class="status-pill">8 films</span>
+  </header>
+
+  <!-- Eight leather-bound Harry Potter books standing on the middle shelf
+       of the painted library. Titles are crisp HTML text on CSS spines,
+       not painted into the image. -->
+  <div class="shelf-zone">
+    <div class="books" id="books" role="list" aria-label="Harry Potter films">
+      <button class="book" role="listitem" data-index="0" style="--leather:#6b1f1f;--h:336px" aria-label="Harry Potter and the Philosopher's Stone"><span class="book-title">Philosopher's Stone</span></button>
+      <button class="book" role="listitem" data-index="1" style="--leather:#1e4d2b;--h:352px" aria-label="Harry Potter and the Chamber of Secrets"><span class="book-title">Chamber of Secrets</span></button>
+      <button class="book" role="listitem" data-index="2" style="--leather:#1f2f5e;--h:340px" aria-label="Harry Potter and the Prisoner of Azkaban"><span class="book-title">Prisoner of Azkaban</span></button>
+      <button class="book" role="listitem" data-index="3" style="--leather:#5a3a1e;--h:358px" aria-label="Harry Potter and the Goblet of Fire"><span class="book-title">Goblet of Fire</span></button>
+      <button class="book" role="listitem" data-index="4" style="--leather:#4a2a5e;--h:344px" aria-label="Harry Potter and the Order of the Phoenix"><span class="book-title">Order of the Phoenix</span></button>
+      <button class="book" role="listitem" data-index="5" style="--leather:#14424a;--h:362px" aria-label="Harry Potter and the Half-Blood Prince"><span class="book-title">Half-Blood Prince</span></button>
+      <button class="book" role="listitem" data-index="6" style="--leather:#5e1f2e;--h:348px" aria-label="Harry Potter and the Deathly Hallows, Part 1"><span class="book-title">Deathly Hallows I</span></button>
+      <button class="book" role="listitem" data-index="7" style="--leather:#2b2b33;--h:354px" aria-label="Harry Potter and the Deathly Hallows, Part 2"><span class="book-title">Deathly Hallows II</span></button>
+    </div>
+    <div class="shelf-ledge" aria-hidden="true"></div>
+    <div class="book-label" id="bookLabel">Harry Potter and the Philosopher's Stone · 2001</div>
+  </div>
+
+  <!-- Film detail: opens when a book is picked. -->
+  <div class="film-detail" id="filmDetail" hidden role="dialog" aria-label="Film details">
+    <div class="r-label">From the shelf</div>
+    <div class="r-title" id="filmTitle"></div>
+    <div class="r-meta" id="filmMeta"></div>
+    <div class="r-why" id="filmLine"></div>
+    <div class="pick-actions">
+      <a class="btn" id="watchBtn" href="intent://#Intent;package=com.stremio.one;S.browser_fallback_url=https%3A%2F%2Fweb.stremio.com%2F;end">Watch on Stremio</a>
+      <button class="btn ghost" id="pickBtn">Pick for tonight</button>
+      <button class="btn ghost" id="closeBtn">Put it back</button>
+    </div>
+  </div>
+
+  <p class="hint lib-hint">Use the remote's arrow keys to browse the shelf · OK to open a book · Back to return home</p>
+</main>
+<script src="library.js"></script>
+</body>
+</html>

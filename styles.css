@@ -302,3 +302,83 @@ body.kiosk .toolbar { display: none; }
   #hedwig, #hedwig-ghost { transition: none; }
   body.zooming .backdrop-img { transform: scale(1.06); }
 }
+
+/* ---------- The Library ---------- */
+/* Painted shelf wall, static — no drift, so the painted ledge stays put
+   under the HTML books. */
+.backdrop.lib { animation: none; }
+.backdrop.lib .backdrop-img {
+  background: #05070f url("assets/library-shelves.jpg") center center / cover no-repeat;
+  transform: none;
+}
+.lib-page { position: relative; }
+/* Books stand in the painted middle compartment: row top ~31% of the
+   viewport, bottoms landing on the painted shelf ledge (~66%). */
+.shelf-zone { position: absolute; left: 0; right: 0; top: 31%; }
+.books { display: flex; justify-content: center; align-items: flex-end; gap: 18px; }
+.book {
+  width: 96px; height: var(--h);
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.38), rgba(255,255,255,.07) 18%, rgba(0,0,0,.22) 82%, rgba(0,0,0,.48)),
+    var(--leather);
+  border: 2px solid rgba(0,0,0,.45);
+  border-radius: 6px 6px 2px 2px;
+  cursor: pointer; outline: none; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .18s ease, box-shadow .18s ease;
+  box-shadow: inset 0 0 0 1px rgba(212, 164, 55, .18), 0 10px 24px rgba(0,0,0,.55);
+}
+/* Gold bands near the top and bottom of each spine. */
+.book::before, .book::after {
+  content: ""; position: absolute; left: 8px; right: 8px; height: 5px;
+  background: linear-gradient(90deg, #8a6a1f, #e8c96a, #8a6a1f);
+}
+.book::before { top: 16px; }
+.book::after { bottom: 16px; }
+.book-title {
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  font-family: Georgia, "Palatino Linotype", "Times New Roman", serif;
+  font-size: 23px; font-weight: 700; color: #e8c96a; letter-spacing: 1px;
+  text-shadow: 0 1px 3px rgba(0,0,0,.85);
+  max-height: calc(var(--h) - 70px); overflow: hidden;
+}
+/* Focused book lifts off the shelf with a warm gold glow. */
+.book:focus, .book:focus-visible {
+  outline: none; transform: translateY(-18px) scale(1.06); z-index: 2;
+  box-shadow:
+    0 0 0 3px rgba(212, 164, 55, .85),
+    0 22px 44px rgba(0,0,0,.65),
+    0 0 36px rgba(255, 196, 90, .5);
+}
+.shelf-ledge {
+  height: 16px; width: min(1060px, 86vw); margin: 0 auto;
+  background: linear-gradient(180deg, #4a3421, #2a1d11 60%, #17100a);
+  border-radius: 3px; box-shadow: 0 6px 18px rgba(0,0,0,.7);
+}
+.book-label {
+  text-align: center; margin-top: 22px;
+  font-family: Georgia, "Palatino Linotype", "Times New Roman", serif;
+  font-size: 30px; font-weight: 700; color: #f6efdc;
+  text-shadow: 0 2px 16px rgba(0,0,0,.85);
+}
+/* Film detail card: fixed over the lower shelf when a book is opened. */
+.film-detail {
+  position: fixed; left: 50%; bottom: 5%; transform: translateX(-50%);
+  width: min(1150px, 92vw); z-index: 5;
+  background: rgba(13, 19, 34, .94); border: 2px solid rgba(212, 164, 55, .45);
+  border-radius: 22px; padding: 30px 34px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.7);
+}
+body.detail-open .books, body.detail-open .book-label { filter: brightness(.5); }
+body.detail-open .lib-hint { opacity: 0; }
+.lib-hint { position: absolute; bottom: 24px; left: 0; right: 0; }
+@media (max-width: 1100px) {
+  .book { width: 58px; }
+  .book-title { font-size: 15px; }
+  .book-label { font-size: 20px; }
+  .shelf-zone { top: 28%; }
+}
+@media (max-height: 800px) {
+  .book { height: calc(var(--h) * 0.62); }
+  .shelf-zone { top: 26%; }
+}

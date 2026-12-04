@@ -7,11 +7,15 @@ the stick talks to it over wifi.
 
 - **Home** (`index.html`) — big clock and date, weather for Fairfield, CT
   (Open-Meteo, no key), and a bare row of candle-gold icon silhouettes for
-  Stremio, Jellyfin, YouTube, Prime Video and Netflix, plus the Drawing Board
-  and the movie picker. Hogwarts night theme: castle over the lake, flickering
-  windows, drifting mist and stars, and a photographic Hedwig who hops
-  between icons as you move the remote. Remote-friendly: arrow keys move,
-  OK opens.
+  Stremio, Jellyfin, YouTube, Prime Video and Netflix, plus the Drawing Board,
+  the movie picker and the Library. Hogwarts night theme: castle over the
+  lake, flickering windows, drifting mist and stars, and a photographic
+  Hedwig who hops between icons as you move the remote. Remote-friendly:
+  arrow keys move, OK opens.
+- **The Library** (`library.html`) — the eight Harry Potter films as
+  leather-bound books on a wooden shelf (candles, hourglass, globe, potion
+  bottles). Browse with the arrows, open a book to see the film, watch it
+  on Stremio, or pick it for tonight.
 - **Drawing Board** (`draw.html`) — one shared canvas. Open the same page on
   a phone and draw; strokes show up on the TV live. Sync runs on Supabase
   Realtime Broadcast (same project the other apps use) with a same-browser
