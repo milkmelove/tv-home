@@ -1,4 +1,8 @@
-/* TV Home — Hogwarts night theme ("Castle Home"). 10-foot UI, 1920x1080.
+/* TV Home — Hogwarts night theme ("Castle Home"), reworked to match the
+   reel frame-by-frame: bare candle-gold icon silhouettes in one row near
+   the bottom, a photographic Hedwig perched on the focused icon, flickering
+   castle windows, slow camera drift + a gentle zoom on navigate, drifting
+   stars/sparkles and low mist. 10-foot UI, 1920x1080.
    Palette: deep navy night, candlelight gold #d4a437, parchment cream.
    Animations are transform/opacity only, and all respect
    prefers-reduced-motion — the Fire Stick is weak, so nothing heavy. */
@@ -11,24 +15,47 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   overflow-x: hidden;
 }
-/* Castle backdrop: fixed, slowly drifting (gentle camera move). */
-body::before {
-  content: "";
-  position: fixed; inset: 0; z-index: -1;
-  background: #05070f url("assets/castle-night.jpg") center 38% / cover no-repeat;
+/* Castle backdrop: outer layer drifts (gentle camera move), inner layer
+   zooms very slightly toward the icon row when the focus moves. */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; animation: castleDrift 90s ease-in-out infinite alternate; }
+.backdrop-img {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 42% 20% at 28% 9%, rgba(190,205,235,.13), transparent 70%),
+    #05070f url("assets/castle-night.jpg") center 38% / cover no-repeat;
   transform: scale(1.06);
-  animation: castleDrift 90s ease-in-out infinite alternate;
+  transition: transform 1.4s ease;
 }
+body.zooming .backdrop-img { transform: scale(1.11); }
 @keyframes castleDrift {
   from { transform: scale(1.06) translateX(-1.2%); }
   to   { transform: scale(1.06) translateX(1.2%); }
 }
-/* Readability veil: keeps white/gold text legible over the painting. */
+/* Flickering candle windows over the castle (right-hand towers). Each
+   dot twinkles on its own irregular timing, like candlelight — never a
+   strobe. Positions are % of the viewport; at 1920x1080 they sit on the
+   painted towers. */
+.windows { position: absolute; inset: 0; }
+.windows span {
+  position: absolute; left: var(--x); top: var(--y);
+  width: 5px; height: 7px; border-radius: 50%;
+  background: radial-gradient(circle, #ffe9a8 0%, #f7b733 45%, rgba(247,183,51,0) 75%);
+  box-shadow: 0 0 9px 2px rgba(255, 190, 80, .55);
+  animation: winFlicker var(--d) ease-in-out var(--dl) infinite;
+}
+@keyframes winFlicker {
+  0%, 100% { opacity: .95; }
+  18%      { opacity: .35; }
+  42%      { opacity: .9; }
+  63%      { opacity: .5; }
+  82%      { opacity: .85; }
+}
+/* Readability veil: keeps text legible over the painting. */
 body::after {
   content: "";
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(5,7,15,.42) 0%, rgba(5,7,15,.18) 34%, rgba(5,7,15,.30) 68%, rgba(5,7,15,.62) 100%);
+    linear-gradient(180deg, rgba(5,7,15,.42) 0%, rgba(5,7,15,.14) 34%, rgba(5,7,15,.26) 68%, rgba(5,7,15,.58) 100%);
 }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; }
@@ -71,87 +98,108 @@ button { font: inherit; color: inherit; }
   from { transform: translateX(-3%); }
   to   { transform: translateX(3%); }
 }
+/* Drifting four-point sparkles around the icons and in the sky. */
+.sparkles { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.sparkles span {
+  position: absolute; left: var(--x); top: var(--y);
+  color: rgba(255, 244, 214, .75); font-size: 22px; line-height: 1;
+  text-shadow: 0 0 10px rgba(255, 214, 130, .8);
+  animation: sparkleDrift var(--d) ease-in-out var(--dl) infinite alternate;
+}
+@keyframes sparkleDrift {
+  from { opacity: .25; transform: translate(0, 0); }
+  50%  { opacity: .8; }
+  to   { opacity: .35; transform: translate(10px, -14px); }
+}
 
-/* ---------- Hedwig — the snowy owl that hops between tiles ---------- */
-#hedwig {
-  position: absolute; width: 84px; z-index: 3; pointer-events: none;
-  left: 0; top: 0; opacity: 0;
-  transition: left .38s cubic-bezier(.34, 1.45, .64, 1), top .38s cubic-bezier(.34, 1.45, .64, 1), opacity .3s ease;
+/* ---------- Hedwig — a photographic snowy owl perched on the icon ----------
+   The photo was shot on pure black. The screen blend on the DIV (not the
+   img) drops the black out against the night scene — but only because the
+   divs are direct children of <body> with NO z-index: inside any stacking
+   context (e.g. .home) there is nothing to blend with and the black stays.
+   She hops between icons; a fading ghost copy trails behind her, offset
+   up-left. */
+#hedwig, #hedwig-ghost {
+  position: absolute; width: 78px; left: 0; top: 0; opacity: 0;
+  mix-blend-mode: screen; pointer-events: none;
+}
+#hedwig { transition: left .38s cubic-bezier(.34, 1.45, .64, 1), top .38s cubic-bezier(.34, 1.45, .64, 1), opacity .3s ease; }
+#hedwig.on { opacity: 1; }
+#hedwig img, #hedwig-ghost img {
+  display: block; width: 100%; height: auto;
   filter: drop-shadow(0 5px 9px rgba(0,0,0,.55));
 }
-#hedwig.on { opacity: 1; }
-#hedwig .owl-hop { display: block; }
-#hedwig.hop .owl-hop { animation: owlHop .38s ease; }
+#hedwig .owl-hop { display: block; transform-origin: 50% 92%; animation: owlPerch 3.4s ease-in-out infinite; }
+#hedwig.hop .owl-hop { animation: owlHop .38s ease, owlPerch 3.4s ease-in-out infinite; }
 @keyframes owlHop {
   0%   { transform: translateY(0); }
   40%  { transform: translateY(-18px); }
   100% { transform: translateY(0); }
 }
-#hedwig svg { display: block; width: 100%; height: auto; transform-origin: 50% 92%;
-  animation: owlPerch 3.4s ease-in-out infinite; }
 @keyframes owlPerch {
   0%, 100% { transform: rotate(-2deg); }
   50%      { transform: rotate(2deg) translateY(-1px); }
 }
+#hedwig-ghost { opacity: 0; transition: opacity .7s ease; }
 
 /* ---------- Home ---------- */
-.home { min-height: 100vh; padding: 40px 56px 28px; display: flex; flex-direction: column; position: relative; z-index: 1; }
+.home { min-height: 100vh; padding: 32px 56px 20px; display: flex; flex-direction: column; position: relative; z-index: 1; }
+/* Small status line: time/date top-left, wifi + weather top-right. */
 .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; }
 .clock {
   font-family: Georgia, "Palatino Linotype", "Times New Roman", serif;
-  font-size: 96px; font-weight: 700; line-height: 1; letter-spacing: -2px;
+  font-size: 64px; font-weight: 700; line-height: 1; letter-spacing: -1px;
   color: #f6efdc; text-shadow: 0 2px 22px rgba(0,0,0,.75);
 }
-.date { font-size: 30px; color: #cfc4a4; margin-top: 10px; text-shadow: 0 2px 14px rgba(0,0,0,.7); }
+.date { font-size: 24px; color: #cfc4a4; margin-top: 8px; text-shadow: 0 2px 14px rgba(0,0,0,.7); }
 .weather { text-align: right; min-width: 380px; text-shadow: 0 2px 14px rgba(0,0,0,.7); }
-.wx-now { display: flex; align-items: baseline; justify-content: flex-end; gap: 14px; }
-.wx-glyph { font-size: 56px; }
-.wx-temp { font-size: 72px; font-weight: 700; line-height: 1; color: #f6efdc; }
-.wx-sub { font-size: 24px; color: #cfc4a4; margin-top: 6px; }
-.wx-days { display: flex; gap: 22px; justify-content: flex-end; margin-top: 14px; font-size: 21px; color: #cfc4a4; }
+.wx-now { display: flex; align-items: baseline; justify-content: flex-end; gap: 12px; }
+.wx-wifi { width: 30px; height: 30px; color: #d4c9a6; align-self: center; }
+.wx-glyph { font-size: 44px; }
+.wx-temp { font-size: 56px; font-weight: 700; line-height: 1; color: #f6efdc; }
+.wx-sub { font-size: 20px; color: #cfc4a4; margin-top: 4px; }
+.wx-days { display: flex; gap: 20px; justify-content: flex-end; margin-top: 10px; font-size: 18px; color: #cfc4a4; }
 .wx-days span b { color: #f6efdc; }
 
-.grid {
+/* Bare icon row: one centered row near the bottom, no boxes, no borders.
+   Icons are solid silhouettes in warm off-white; the focused one turns
+   candle gold, grows a serif label underneath and a warm glow below. */
+.icon-row {
   flex: 1;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 26px;
-  margin-top: 44px;
-  align-content: center;
+  display: flex; justify-content: center; align-items: flex-end;
+  gap: 72px; padding: 0 40px 56px;
 }
-/* Super-minimal tiles: dark glass, thin candlelight-gold frame, gold glyph. */
-.tile {
-  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
-  min-height: 210px; padding: 28px 30px; border-radius: 22px;
-  background: rgba(13, 19, 34, .78); border: 2px solid rgba(212, 164, 55, .38);
-  transition: transform .12s ease, border-color .12s ease, background .12s ease, box-shadow .12s ease;
-  cursor: pointer;
+.icon {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  padding: 10px 6px 0; cursor: pointer; outline: none; color: #f3ead3;
+  transition: transform .15s ease, color .25s ease;
 }
-.tile-glyph { font-size: 54px; line-height: 1; margin-bottom: 16px; color: #d4a437; }
-.tile-name {
+.icon svg { width: 96px; height: 96px; display: block; transition: filter .25s ease, transform .15s ease; }
+/* The label only shows on the focused icon, like the reel. */
+.icon-label {
+  position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  margin-top: 14px; white-space: nowrap;
   font-family: Georgia, "Palatino Linotype", "Times New Roman", serif;
-  font-size: 36px; font-weight: 700; line-height: 1.15; color: #f6efdc;
+  font-size: 28px; font-weight: 700; color: #f6efdc;
+  text-shadow: 0 2px 16px rgba(0,0,0,.8);
+  opacity: 0; transition: opacity .2s ease; pointer-events: none;
 }
-.tile-sub { font-size: 22px; color: #b8ad8d; margin-top: 8px; }
-/* Visible focus: candlelight-gold ring + a soft flickering glow. */
-.tile:focus, .tile:focus-visible, .tile.focused,
-.pill:focus, .pill:focus-visible, .pill.focused,
-.btn:focus, .btn:focus-visible, .btn.focused {
-  outline: none;
-  border-color: #d4a437;
-  box-shadow: 0 0 0 5px rgba(212, 164, 55, .45), 0 0 34px rgba(212, 164, 55, .28);
-  transform: scale(1.04);
-  z-index: 2;
+/* Warm golden glow pooled below the focused icon. */
+.icon::after {
+  content: ""; position: absolute; left: 50%; top: 100%; z-index: -1;
+  width: 150px; height: 34px; transform: translate(-50%, 2px);
+  background: radial-gradient(ellipse at center, rgba(255, 196, 90, .5) 0%, rgba(255, 196, 90, 0) 70%);
+  opacity: 0; transition: opacity .25s ease;
 }
-.tile:focus, .tile:focus-visible, .tile.focused {
-  background: rgba(24, 30, 50, .88);
-  animation: candleFlicker 2.6s ease-in-out infinite;
+.icon:focus, .icon:focus-visible, .icon.focused {
+  outline: none; color: #d4a437; transform: scale(1.1); z-index: 2;
 }
-@keyframes candleFlicker {
-  0%, 100% { box-shadow: 0 0 0 5px rgba(212, 164, 55, .45), 0 0 34px rgba(212, 164, 55, .30); }
-  50%      { box-shadow: 0 0 0 5px rgba(212, 164, 55, .45), 0 0 22px rgba(212, 164, 55, .16); }
+.icon:focus svg, .icon:focus-visible svg, .icon.focused svg {
+  filter: drop-shadow(0 0 16px rgba(255, 196, 90, .55));
 }
-.hint { text-align: center; color: #9a8f6f; font-size: 20px; margin-top: 34px; text-shadow: 0 2px 10px rgba(0,0,0,.7); }
+.icon:focus .icon-label, .icon:focus-visible .icon-label, .icon.focused .icon-label { opacity: 1; }
+.icon:focus::after, .icon:focus-visible::after, .icon.focused::after { opacity: 1; }
+.hint { text-align: center; color: #9a8f6f; font-size: 19px; margin-top: 8px; text-shadow: 0 2px 10px rgba(0,0,0,.7); }
 
 /* ---------- Shared sub-pages ---------- */
 .page { min-height: 100vh; padding: 36px 56px 28px; display: flex; flex-direction: column; position: relative; z-index: 1; }
@@ -174,6 +222,13 @@ button { font: inherit; color: inherit; }
   background: rgba(13, 19, 34, .8); border: 2px solid rgba(212, 164, 55, .4); color: #f3ead3;
 }
 .pill[aria-pressed="true"] { background: #d4a437; color: #1a1408; border-color: #d4a437; }
+.pill:focus, .pill:focus-visible, .pill.focused,
+.btn:focus, .btn:focus-visible, .btn.focused,
+.back-link:focus, .back-link:focus-visible {
+  outline: none;
+  border-color: #d4a437;
+  box-shadow: 0 0 0 5px rgba(212, 164, 55, .45), 0 0 34px rgba(212, 164, 55, .28);
+}
 .status-pill { font-size: 22px; padding: 10px 20px; border-radius: 999px; background: rgba(51, 61, 78, .85); color: #f3ead3; }
 .status-pill.live { background: #14532d; }
 .status-pill.offline { background: #7c2d12; }
@@ -224,13 +279,13 @@ body.kiosk .toolbar { display: none; }
 
 @media (max-width: 1100px) {
   .home, .page { padding: 24px 28px 18px; }
-  .clock { font-size: 64px; }
-  .grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
-  .tile { min-height: 170px; }
-  .tile-name { font-size: 28px; }
+  .clock { font-size: 48px; }
+  .icon-row { gap: 26px; padding: 0 10px 40px; flex-wrap: wrap; }
+  .icon svg { width: 64px; height: 64px; }
+  .icon-label { font-size: 20px; }
   .weather { min-width: 0; }
-  .wx-temp { font-size: 52px; }
-  #hedwig { width: 60px; }
+  .wx-temp { font-size: 42px; }
+  #hedwig, #hedwig-ghost { width: 56px; }
 }
 /* On shorter screens the draw page's explainer note hides so the toolbar
    (the part you actually tap) always fits without scrolling. */
@@ -240,8 +295,10 @@ body.kiosk .toolbar { display: none; }
 
 /* ---------- Reduced motion: still image, no drift, twinkle, mist or hops ---------- */
 @media (prefers-reduced-motion: reduce) {
-  body::before, .fx::before, .fx::after, #hedwig svg, .tile:focus, .tile:focus-visible, .tile.focused {
+  .backdrop, .backdrop-img, .fx::before, .fx::after, .sparkles span,
+  .windows span, #hedwig .owl-hop, #hedwig.hop .owl-hop {
     animation: none !important;
   }
-  #hedwig { transition: none; }
+  #hedwig, #hedwig-ghost { transition: none; }
+  body.zooming .backdrop-img { transform: scale(1.06); }
 }
