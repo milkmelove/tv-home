@@ -1,8 +1,8 @@
 /* TV Home — Hogwarts night theme ("Castle Home"), reworked to match the
    reel frame-by-frame: bare candle-gold icon silhouettes in one row near
    the bottom, a photographic Hedwig perched on the focused icon, flickering
-   castle windows, slow camera drift + a gentle zoom on navigate, drifting
-   stars/sparkles and low mist. 10-foot UI, 1920x1080.
+   castle windows, slow camera drift, drifting stars/sparkles and low mist.
+   10-foot UI, 1920x1080.
    Palette: deep navy night, candlelight gold #d4a437, parchment cream.
    Animations are transform/opacity only, and all respect
    prefers-reduced-motion — the Fire Stick is weak, so nothing heavy. */
@@ -15,18 +15,18 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   overflow-x: hidden;
 }
-/* Castle backdrop: outer layer drifts (gentle camera move), inner layer
-   zooms very slightly toward the icon row when the focus moves. */
-.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; animation: castleDrift 90s ease-in-out infinite alternate; }
+/* Castle backdrop: outer layer drifts (gentle camera move). No zoom on
+   navigate: scaling the full-screen painting on every focus move forced
+   a re-raster each frame and was one of the things that made the hop
+   feel like seconds on the weak Fire Stick WebView. */
+.backdrop { position: fixed; inset: 0; z-index: 0; overflow: hidden; animation: castleDrift 90s ease-in-out infinite alternate; }
 .backdrop-img {
   position: absolute; inset: 0;
   background:
     radial-gradient(ellipse 42% 20% at 28% 9%, rgba(190,205,235,.13), transparent 70%),
     #05070f url("assets/castle-night.jpg") center 38% / cover no-repeat;
   transform: scale(1.06);
-  transition: transform 1.4s ease;
 }
-body.zooming .backdrop-img { transform: scale(1.11); }
 @keyframes castleDrift {
   from { transform: scale(1.06) translateX(-1.2%); }
   to   { transform: scale(1.06) translateX(1.2%); }
@@ -114,19 +114,30 @@ button { font: inherit; color: inherit; }
 
 /* ---------- Hedwig — the creator's real animated snowy owl ----------
    Sprite sheets (background-removed, so transparency is native and no
-   screen blend is needed). The <canvas> is 124x114: the idle sheet draws
+   screen blend is needed). The <canvas> is 148x114: the idle sheet draws
    78px wide, the hop sheet 124px wide, both 114px tall, feet anchored at
-   the same canvas point. The div slides between icons over ~0.35s while
-   the hop animation (~0.33s) plays, so she lands as she arrives. */
+   the same canvas point. The div SNAPS to the new icon instantly (no
+   left/top transition — animating layout properties forced a full
+   layout+paint every frame on the weak stick) while a 3-frame jump-cut
+   hop plays on the canvas (~130ms), so she lands as she arrives.
+   The soft shadow under her feet is a static radial gradient, not a
+   drop-shadow filter: the filter was recomputed on every canvas repaint
+   (12x/sec idle + every hop frame) and cost real time on the stick. */
 #hedwig {
   position: absolute; width: 148px; height: 114px; left: 0; top: 0; opacity: 0;
   pointer-events: none;
-  transition: left .35s cubic-bezier(.22, .9, .3, 1), top .35s cubic-bezier(.22, .9, .3, 1), opacity .3s ease;
+  transition: opacity .3s ease;
 }
 #hedwig.on { opacity: 1; }
 #hedwig canvas {
   display: block; width: 148px; height: 114px;
-  filter: drop-shadow(0 5px 9px rgba(0,0,0,.55));
+  position: relative; z-index: 1;
+}
+#hedwig::after {
+  content: ""; position: absolute; left: 42%; bottom: 0; z-index: 0;
+  width: 88px; height: 14px; transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(0,0,0,.55), transparent 70%);
+  border-radius: 50%;
 }
 
 /* ---------- Home ---------- */
@@ -288,7 +299,6 @@ body.kiosk .toolbar { display: none; }
     animation: none !important;
   }
   #hedwig { transition: none; }
-  body.zooming .backdrop-img { transform: scale(1.06); }
 }
 
 /* ---------- The Library ---------- */
