@@ -69,7 +69,7 @@
   /* ---------- Remote / D-pad navigation ---------- */
   var grid = document.getElementById('grid');
   function focusables() {
-    return Array.prototype.slice.call(grid.querySelectorAll('.tile'));
+    return Array.prototype.slice.call(grid.querySelectorAll('.icon'));
   }
   function rectOf(el) { return el.getBoundingClientRect(); }
   function moveFocus(dir) {
@@ -96,30 +96,56 @@
     var map = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
     if (map[e.key]) { e.preventDefault(); moveFocus(map[e.key]); }
   });
-  /* ---------- Hedwig: the owl hops to perch on the focused tile ---------- */
-  var home = document.getElementById('home');
+  /* ---------- Hedwig: the photographic owl hops to perch on the focused
+     icon, leaving a fading ghost behind; the backdrop gently zooms toward
+     the icon row as she moves. The owl divs are direct children of <body>
+     positioned against the viewport, so placeOwl uses viewport coords. */
   var owl = document.getElementById('hedwig');
+  var ghost = document.getElementById('hedwig-ghost');
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var zoomTimer = null;
+  /* Owl photo is 360x540 (2:3); displayed 78px wide it is ~117px tall.
+     Her feet should land just inside the top of the icon she perches on. */
   function placeOwl(el, hop) {
     if (!owl || !el) return;
     var r = el.getBoundingClientRect();
-    var hr = home.getBoundingClientRect();
-    var w = owl.offsetWidth || 84;
-    owl.style.left = (r.left - hr.left + r.width / 2 - w / 2) + 'px';
-    owl.style.top = (r.top - hr.top - 58) + 'px';
-    owl.classList.add('on');
-    if (hop && !reducedMotion) {
+    var w = owl.offsetWidth || 78;
+    var newLeft = r.left + r.width / 2 - w / 2;
+    var newTop = r.top - 100;
+    if (hop && !reducedMotion && owl.classList.contains('on')) {
+      /* Ghost: a translucent copy left behind at the old perch, offset
+         up-left, fading out — the motion trail from the reel. */
+      if (ghost) {
+        var oldLeft = parseFloat(owl.style.left) || newLeft;
+        var oldTop = parseFloat(owl.style.top) || newTop;
+        ghost.style.left = (oldLeft - 18) + 'px';
+        ghost.style.top = (oldTop - 14) + 'px';
+        ghost.style.transition = 'none';
+        ghost.style.opacity = '0.28';
+        void ghost.offsetWidth; /* reflow so the fade-out below animates */
+        ghost.style.transition = 'opacity .7s ease';
+        ghost.style.opacity = '0';
+      }
       owl.classList.remove('hop');
       void owl.offsetWidth; /* restart the hop animation */
       owl.classList.add('hop');
     }
+    owl.style.left = newLeft + 'px';
+    owl.style.top = newTop + 'px';
+    owl.classList.add('on');
+    /* Gentle zoom toward the icon row, easing back out after a beat. */
+    if (!reducedMotion) {
+      document.body.classList.add('zooming');
+      if (zoomTimer) clearTimeout(zoomTimer);
+      zoomTimer = setTimeout(function () { document.body.classList.remove('zooming'); }, 1500);
+    }
   }
   grid.addEventListener('focusin', function (e) {
-    if (e.target && e.target.classList.contains('tile')) placeOwl(e.target, true);
+    if (e.target && e.target.classList.contains('icon')) placeOwl(e.target, true);
   });
   window.addEventListener('resize', function () {
     var cur = document.activeElement;
-    if (cur && cur.classList && cur.classList.contains('tile')) placeOwl(cur, false);
+    if (cur && cur.classList && cur.classList.contains('icon')) placeOwl(cur, false);
   });
   /* Start with the first tile focused so the remote works immediately. */
   window.addEventListener('load', function () {
