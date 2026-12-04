@@ -7,7 +7,11 @@
  * Same-browser tabs additionally sync over BroadcastChannel, which also
  * serves as the offline fallback when Supabase can't be reached.
  * ?transport=local forces the local-only path (used by the automated tests).
- * ?kiosk=1 hides the toolbar (TV display mode).
+ * Kiosk (TV display mode) is automatic: a TV-sized viewport (>= 1100px
+ * wide) hides the toolbar and shows the hint, so the home-screen tile can
+ * link to plain draw.html and the board is drawable on a phone but a clean
+ * display on the TV. ?kiosk=1 forces kiosk on any screen; ?kiosk=0 forces
+ * the toolbar on any screen.
  * ?room=<name> picks a different shared board (default: family).
  *
  * Tools: pen (6 colors incl. gold) and eraser. Eraser strokes are stored
@@ -22,7 +26,8 @@
 
   var params = new URLSearchParams(location.search);
   var ROOM = (params.get('room') || 'family').replace(/[^a-z0-9_-]/gi, '').toLowerCase() || 'family';
-  var KIOSK = params.get('kiosk') === '1';
+  var KIOSK = params.get('kiosk') === '1' ||
+    (params.get('kiosk') !== '0' && window.innerWidth >= 1100);
   var FORCE_LOCAL = params.get('transport') === 'local';
   var LS_KEY = 'tvhome-draw-' + ROOM;
   var CHANNEL = 'tv-draw:' + ROOM;

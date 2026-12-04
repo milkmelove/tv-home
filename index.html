@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TV Home</title>
 <link rel="stylesheet" href="styles.css">
+<link rel="icon" href="favicon.ico">
 </head>
 <body>
 <!-- Backdrop: castle painting (slow drift + gentle zoom on navigate) with
@@ -69,7 +70,7 @@
   <!-- Live board preview: the shared drawing, scaled down, updating live.
        A plain link, NOT part of the D-pad spatial nav (app.js only moves
        among #grid .icon) — tap/click (or Tab + Enter) opens the board. -->
-  <a class="mini-board" href="draw.html?kiosk=1" aria-label="Open the Drawing Board">
+  <a class="mini-board" href="draw.html" aria-label="Open the Drawing Board">
     <span class="mini-board-frame">
       <canvas id="miniBoard"></canvas>
       <span class="mini-board-empty" id="miniBoardEmpty">Nothing yet — draw from your phone</span>
@@ -101,7 +102,7 @@
       <svg viewBox="0 0 110 100" aria-hidden="true"><path fill="currentColor" d="M22 8 h16 v84 h-16 z M72 8 h16 v84 h-16 z M22 8 h16 l64 84 h-16 z"/></svg>
       <span class="icon-label">Netflix</span>
     </a>
-    <a class="icon feature board" href="draw.html?kiosk=1" data-app="Drawing Board" aria-label="Drawing Board">
+    <a class="icon feature board" href="draw.html" data-app="Drawing Board" aria-label="Drawing Board">
       <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M80 6 C64 12 42 32 32 56 C26 70 24 82 26 92 L18 100 L28 92 C34 82 42 66 56 48 C68 32 76 16 80 6 Z"/><path d="M24 96 L76 14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
       <span class="icon-label">Drawing Board</span>
     </a>

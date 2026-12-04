@@ -101,7 +101,10 @@
      She idles (12 fps loop: head turns, blinks) while focus rests, and
      plays the hop (85 frames) when focus moves to another icon. The hop
      is a real leap — crouch, wings spread, arc, land — so the div's slide
-     and the hop run together (~0.9s) and she lands as she arrives.
+     and the hop run together (~0.35s) and she lands as she arrives.
+     The hop is deliberately fast: the old ~0.9s hop felt like seconds on
+     the weak Fire Stick WebView, so she now snaps to the next icon like
+     the reel instead of floating across.
      The canvas is a direct child of <body>, positioned against the
      viewport, so placeOwl uses viewport coords. */
   var owl = document.getElementById('hedwig');
@@ -117,7 +120,7 @@
      right edge, and a 124px canvas clipped the wingtip. */
   var OWL = window.OWL_SHEETS || null;
   var CANVAS_W = 148, DISPLAY_H = 114, FOOT_X = 62, FOOT_Y = 112;
-  var HOP_STEP = 4; /* content frames per 24fps tick: full hop ~0.89s */
+  var HOP_STEP = 12; /* content frames per 24fps tick: full hop ~0.33s (8 ticks) */
   var owlImgs = {}, owlMode = 'idle', owlFrame = 0, owlTickN = 0, owlTimer = null;
   function owlScale(sheet) { return DISPLAY_H / sheet.ch; }
   function drawOwlFrame(name, frame) {
@@ -171,6 +174,11 @@
     if (owlTimer) return;
     owlTimer = setInterval(owlTick, 1000 / 24);
   }
+  /* Test hook: lets Playwright measure hop duration precisely. */
+  window.__owlState = {
+    mode: function () { return owlMode; },
+    frame: function () { return owlFrame; }
+  };
   /* Preload both sheets after first paint so they never block it. */
   window.addEventListener('load', function () {
     if (!OWL) return;
