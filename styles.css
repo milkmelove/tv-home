@@ -415,6 +415,9 @@ body.detail-open .lib-hint { opacity: 0; }
 
 /* Phone-first toolbar: everything thumb-sized, no precise tapping. */
 @media (max-width: 700px) {
+  .page-head { flex-wrap: wrap; gap: 10px 16px; }
+  .back-link { font-size: 20px; padding: 10px 18px; }
+  .status-pill { font-size: 16px; padding: 6px 12px; }
   .toolbar { gap: 10px; padding: 10px 12px; border-radius: 28px; }
   .toolbar .swatch { width: 64px; height: 64px; }
   .tool { font-size: 22px; padding: 16px 20px; min-height: 56px; }

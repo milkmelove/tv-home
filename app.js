@@ -174,6 +174,11 @@
     if (owlTimer) return;
     owlTimer = setInterval(owlTick, 1000 / 24);
   }
+  /* Test hook: lets Playwright measure hop duration precisely. */
+  window.__owlState = {
+    mode: function () { return owlMode; },
+    frame: function () { return owlFrame; }
+  };
   /* Preload both sheets after first paint so they never block it. */
   window.addEventListener('load', function () {
     if (!OWL) return;
