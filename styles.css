@@ -116,12 +116,12 @@ button { font: inherit; color: inherit; }
    Sprite sheets (background-removed, so transparency is native and no
    screen blend is needed). The <canvas> is 124x114: the idle sheet draws
    78px wide, the hop sheet 124px wide, both 114px tall, feet anchored at
-   the same canvas point. The div slides between icons over ~0.85s while
-   the hop animation (~0.89s) plays, so she lands as she arrives. */
+   the same canvas point. The div slides between icons over ~0.35s while
+   the hop animation (~0.33s) plays, so she lands as she arrives. */
 #hedwig {
   position: absolute; width: 148px; height: 114px; left: 0; top: 0; opacity: 0;
   pointer-events: none;
-  transition: left .85s cubic-bezier(.22, .9, .3, 1), top .85s cubic-bezier(.22, .9, .3, 1), opacity .3s ease;
+  transition: left .35s cubic-bezier(.22, .9, .3, 1), top .35s cubic-bezier(.22, .9, .3, 1), opacity .3s ease;
 }
 #hedwig.on { opacity: 1; }
 #hedwig canvas {
