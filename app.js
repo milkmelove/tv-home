@@ -104,14 +104,34 @@
   var ghost = document.getElementById('hedwig-ghost');
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var zoomTimer = null;
-  /* Owl photo is 360x540 (2:3); displayed 78px wide it is ~117px tall.
-     Her feet should land just inside the top of the icon she perches on. */
+  /* Owl photo is 320x466 (cropped tight: talons at the bottom edge).
+     Displayed 78px wide she is ~114px tall. She perches ON the focused
+     icon: her feet land on the top edge of the icon's visible glyph, so
+     placeOwl measures the SVG's own bounding box (getBBox) — the glyphs
+     sit at different heights inside their viewBoxes (the Prime smile, for
+     instance, starts halfway down its box), which is what left her floating
+     when the perch was measured from the anchor's top edge instead. */
+  function glyphTop(el) {
+    try {
+      var svg = el.querySelector('svg');
+      if (!svg) return null;
+      var sr = svg.getBoundingClientRect();
+      var bb = svg.getBBox();
+      var vb = svg.viewBox && svg.viewBox.baseVal ? svg.viewBox.baseVal : { x: 0, y: 0, width: 100, height: 100 };
+      var scaleY = sr.height / (vb.height || 100);
+      return sr.top + (bb.y - (vb.y || 0)) * scaleY;
+    } catch (e) { return null; }
+  }
   function placeOwl(el, hop) {
     if (!owl || !el) return;
     var r = el.getBoundingClientRect();
     var w = owl.offsetWidth || 78;
+    var h = owl.offsetHeight || 114;
+    var top = glyphTop(el);
+    if (top === null || !isFinite(top)) top = r.top; /* fallback: anchor top */
     var newLeft = r.left + r.width / 2 - w / 2;
-    var newTop = r.top - 100;
+    /* Feet (image bottom edge) sit 4px inside the glyph's top edge. */
+    var newTop = top - h + 4;
     if (hop && !reducedMotion && owl.classList.contains('on')) {
       /* Ghost: a translucent copy left behind at the old perch, offset
          up-left, fading out — the motion trail from the reel. */
